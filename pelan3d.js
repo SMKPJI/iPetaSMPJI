@@ -2688,7 +2688,7 @@ function janaHtmlCetakan() {
     <section class="halaman-cetak">
       <div class="cetak-kepala">
         <div class="cetak-identiti">
-          <div class="cetak-lencana">SMKP<br>JI</div>
+          <div class="cetak-lencana"><img src="https://i.imgur.com/buo7DzG.png" alt="Logo SMK (P) Jalan Ipoh" referrerpolicy="no-referrer"></div>
           <div>
             <h1 class="cetak-tajuk">PELAN LALUAN KECEMASAN KESELURUHAN</h1>
             <p class="cetak-sub">${elakHtml(KONFIG.namaSekolah)} &bull; ${elakHtml(labelLokasi)}</p>
