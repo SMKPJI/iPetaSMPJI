@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5438">
+  <title>Pelan Sekolah 3D — SMK (P) Jalan Ipoh</title>
+  <style>
+    :root {
+      --hijau-gelap: #0f5438;
+      --hijau-muda: #197550;
+      --hijau-aktif: #0c472f;
+      --merah: #b91c1c;
+      --merah-lembut: #fef2f2;
+      --latar: #f4f6f5;
+      --teks: #18221d;
+      --teks-pudar: #526159;
+      --garisan: #d5ded9;
+      --putih: #ffffff;
+      --bayang: 0 6px 24px rgba(15, 42, 30, 0.16);
+      --radius-pil: 999px;
+      --radius-kad: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--putih);
+      color: var(--teks);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100%;
+      background: var(--putih);
+    }
+
+    /* Header hijau gelap meniru gaya rujukan */
+    .header {
+      background: linear-gradient(135deg, var(--hijau-gelap) 0%, var(--hijau-muda) 100%);
+      color: var(--putih);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(15, 84, 56, 0.22);
+      z-index: 20;
+    }
+
+    .lencana {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--putih);
+      color: var(--hijau-gelap);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      line-height: 1.05;
+      text-align: center;
+      flex-shrink: 0;
+      border: 2px solid #eab308;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-teks {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .header-sub {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .header-tajuk {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-aksi {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-semula {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--putih);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-semula:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-semula.sunting-aktif {
+      background: #eab308;
+      border-color: #fef08a;
+      color: #18221d;
+    }
+
+    @media (max-width: 420px) {
+      .header-aksi .btn-semula {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    /* Bar kawalan (tajuk seksyen, carian, butang aras & laluan kecemasan) */
+    .kawalan {
+      padding: 10px 12px 8px;
+      background: var(--putih);
+      border-bottom: 1px solid #e7ece9;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .baris-tajuk {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .seksyen-tajuk {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teks);
+    }
+
+    .petunjuk-ringkas {
+      font-size: 11px;
+      color: var(--teks-pudar);
+    }
+
+    .carian-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .carian-ikon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7c73;
+      pointer-events: none;
+    }
+
+    #kotakCarian {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--garisan);
+      border-radius: 12px;
+      padding: 0 40px 0 38px;
+      font-size: 14px;
+      color: var(--teks);
+      background: #f8faf9;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    #kotakCarian::-webkit-search-cancel-button,
+    #kotakCarian::-webkit-search-decoration,
+    #kotakCarian::-webkit-search-results-button,
+    #kotakCarian::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+
+    #kotakCarian:focus {
+      background: var(--putih);
+      border-color: var(--hijau-gelap);
+      box-shadow: 0 0 0 3px rgba(15, 84, 56, 0.12);
+    }
+
+    #kotakCarian::placeholder {
+      color: #7c8c83;
+    }
+
+    #btnPadamCarian {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: #5b6d63;
+      font-size: 20px;
+      line-height: 1;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #btnPadamCarian.kelihatan {
+      display: flex;
+    }
+
+    .baris-butang {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-pil {
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: var(--radius-pil);
+      border: 1px solid var(--garisan);
+      background: var(--putih);
+      color: var(--teks);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pil:active {
+      transform: scale(0.97);
+    }
+
+    .btn-pil.aktif {
+      background: var(--hijau-gelap);
+      border-color: var(--hijau-gelap);
+      color: var(--putih);
+      box-shadow: 0 2px 8px rgba(15, 84, 56, 0.25);
+    }
+
+    .btn-kecemasan {
+      border-color: #ef9a9a;
+      color: var(--merah);
+      background: var(--merah-lembut);
+      font-weight: 700;
+    }
+
+    .btn-kecemasan.aktif {
+      background: var(--merah);
+      border-color: var(--merah);
+      color: var(--putih);
+      box-shadow: 0 2px 10px rgba(185, 28, 28, 0.35);
+    }
+
+    /* Ruang kanvas 3D */
+    .kanvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      margin: 8px 10px 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #cfe6f7;
+      border: 1px solid #d5e0da;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      touch-action: none;
+    }
+
+    #kanvas3d {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      outline: none;
+    }
+
+    /* Petunjuk kategori terapung (butang kecil) */
+    #btnLegenda {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-pil);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      color: var(--teks);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      z-index: 10;
+    }
+
+    #panelLegenda {
+      position: absolute;
+      top: 60px;
+      right: 10px;
+      width: 215px;
+      max-height: calc(100% - 140px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      border: 1px solid var(--garisan);
+      padding: 10px 12px;
+      box-shadow: var(--bayang);
+      z-index: 12;
+      display: none;
+      font-size: 12px;
+    }
+
+    #panelLegenda.buka {
+      display: block;
+    }
+
+    .legenda-tajuk {
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--hijau-gelap);
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+    }
+
+    .legenda-warna {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    /* Panel maklumat bilik / hasil carian / laluan kecemasan terapung di bawah */
+    #panelInfo {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-kad);
+      border: 1px solid rgba(15, 84, 56, 0.12);
+      box-shadow: var(--bayang);
+      padding: 12px 14px;
+      z-index: 14;
+      display: none;
+      max-height: 46%;
+      overflow-y: auto;
+      animation: naikPanel 0.18s ease-out;
+    }
+
+    #panelInfo.buka {
+      display: block;
+    }
+
+    @keyframes naikPanel {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-kepala {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-tajuk {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teks);
+      line-height: 1.25;
+    }
+
+    .panel-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--teks-pudar);
+      line-height: 1.4;
+    }
+
+    .btn-tutup {
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px -8px 0;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #4b5d54;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-tutup:active {
+      background: #eef2ef;
+    }
+
+    .panel-guru {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--garisan);
+      font-size: 13px;
+      color: var(--hijau-gelap);
+      font-weight: 600;
+    }
+
+    .panel-kecemasan {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--merah-lembut);
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .panel-sunting-ringkas {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--garisan);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .panel-sunting-ringkas input {
+      flex: 1;
+      min-width: 150px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--garisan);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--teks);
+    }
+
+    .senarai-carian {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cip-hasil {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--garisan);
+      background: #f3f7f5;
+      color: var(--teks);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cip-hasil:active {
+      background: var(--hijau-gelap);
+      color: var(--putih);
+      border-color: var(--hijau-gelap);
+    }
+
+    .penanda-warna {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    #statusMuat {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #cfe6f7;
+      color: var(--hijau-gelap);
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 30;
+      transition: opacity 0.25s ease;
+    }
+
+    #statusMuat.sorok {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lapisan-alat {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 84, 56, 0.85);
+      color: var(--putih);
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 9;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ================= MODAL SUNTING & CETAK (TERSEMBUNYI SECARA LALAI) ================= */
+    .modal-latar {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 28, 22, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-latar.buka {
+      display: flex;
+    }
+
+    .modal-kotak {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background: var(--putih);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-kotak.lebar {
+      max-width: 1040px;
+    }
+
+    .modal-kepala {
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--hijau-gelap), var(--hijau-muda));
+      color: var(--putih);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-kepala h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .modal-kepala .btn-tutup {
+      color: var(--putih);
+      margin: -6px -6px -6px 0;
+    }
+
+    .modal-badan {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      font-size: 13.5px;
+    }
+
+    .modal-kaki {
+      padding: 10px 16px;
+      border-top: 1px solid #e7ece9;
+      background: #f8faf9;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-aksi {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--garisan);
+      background: var(--putih);
+      color: var(--teks);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-aksi.utama {
+      background: var(--hijau-gelap);
+      border-color: var(--hijau-gelap);
+      color: var(--putih);
+    }
+
+    .btn-aksi.bahaya {
+      background: var(--merah-lembut);
+      border-color: #fecaca;
+      color: var(--merah);
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--garisan);
+      background: #f3f7f5;
+      color: var(--teks);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.aktif {
+      background: var(--hijau-gelap);
+      border-color: var(--hijau-gelap);
+      color: var(--putih);
+    }
+
+    .borang-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .borang-baris select,
+    .borang-baris input[type="text"],
+    .borang-baris input[type="password"],
+    .borang-baris input[type="search"] {
+      flex: 1;
+      min-width: 140px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--garisan);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--teks);
+      background: #f8faf9;
+    }
+
+    .senarai-sunting {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .item-sunting {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid #e4ebe7;
+      border-radius: 10px;
+      background: #fbfdfc;
+    }
+
+    .item-sunting-label {
+      min-width: 96px;
+      max-width: 135px;
+      font-size: 11.5px;
+      color: var(--teks-pudar);
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .item-sunting input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 9px;
+      border: 1px solid var(--garisan);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--teks);
+      background: var(--putih);
+    }
+
+    .mesej-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .mesej-status.ok { color: #15803d; }
+    .mesej-status.ralat { color: #b91c1c; }
+
+    /* ================= PAPARAN PRATONTON & CETAKAN PELAN KECEMASAN ================= */
+    .kawalan-cetak {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f4f7f5;
+      border: 1px solid #e2e8e4;
+    }
+
+    .kawalan-cetak label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--teks-pudar);
+    }
+
+    .kawalan-cetak select,
+    .kawalan-cetak input {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--garisan);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--teks);
+      background: var(--putih);
+    }
+
+    #pratontonCetak {
+      background: #e5e9e7;
+      padding: 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    #kawasanCetak {
+      display: none;
+    }
+
+    .halaman-cetak {
+      background: #ffffff;
+      color: #111815;
+      border: 1px solid #cbd5d0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 0 auto 14px;
+      max-width: 980px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .halaman-cetak:last-child {
+      margin-bottom: 0;
+    }
+
+    .cetak-kepala {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 3px solid #b91c1c;
+    }
+
+    .cetak-identiti {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cetak-lencana {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #0f5438;
+      color: #ffffff;
+      border: 2.5px solid #eab308;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.05;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cetak-tajuk {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #b91c1c;
+      letter-spacing: 0.02em;
+    }
+
+    .cetak-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f5438;
+    }
+
+    .cetak-meta {
+      text-align: right;
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    .cetak-grid-utama {
+      display: grid;
+      grid-template-columns: 1fr 245px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .cetak-peta-kotak {
+      border: 2px solid #0f5438;
+      border-radius: 8px;
+      background: #eef6ec;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cetak-peta-kotak svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .cetak-sisi {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cetak-kad {
+      border: 1px solid #cbd5d0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fbfdfc;
+    }
+
+    .cetak-kad.amaran {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .cetak-kad h3 {
+      margin: 0 0 5px;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #0f5438;
+      letter-spacing: 0.03em;
+    }
+
+    .cetak-kad.amaran h3 {
+      color: #b91c1c;
+    }
+
+    .cetak-arahan {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 10.5px;
+      line-height: 1.42;
+      color: #1f2937;
+    }
+
+    .cetak-arahan li {
+      margin-bottom: 3px;
+    }
+
+    .cetak-petunjuk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+    }
+
+    .cetak-petunjuk-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .cetak-kaki {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #dbe4df;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    .direktori-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .direktori-blok {
+      border: 1px solid #cbd5d0;
+      border-radius: 7px;
+      overflow: hidden;
+      break-inside: avoid;
+      background: #ffffff;
+    }
+
+    .direktori-blok-tajuk {
+      padding: 4px 8px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .direktori-aras {
+      padding: 4px 7px;
+      border-top: 1px solid #e5ece8;
+      font-size: 9.8px;
+      line-height: 1.35;
+    }
+
+    .direktori-aras:first-of-type {
+      border-top: none;
+    }
+
+    .direktori-aras-label {
+      font-weight: 800;
+      color: #0f5438;
+      margin-right: 4px;
+    }
+
+    .bilik-tag {
+      display: inline-block;
+      padding: 1px 4px;
+      margin: 1px 2px 1px 0;
+      border-radius: 3px;
+      background: #f1f5f3;
+      border: 1px solid #dce4e0;
+      font-size: 9.2px;
+      font-weight: 600;
+      color: #18221d;
+    }
+
+    @media (max-width: 760px) {
+      .cetak-grid-utama {
+        grid-template-columns: 1fr;
+      }
+      .direktori-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .kawalan {
+        padding: 12px 18px 10px;
+      }
+      .baris-atas-desktop {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .carian-wrap {
+        flex: 1;
+        max-width: 340px;
+        margin-bottom: 0;
+      }
+      .baris-butang {
+        margin-top: 8px;
+      }
+      .kanvas-wrap {
+        margin: 10px 18px 14px;
+      }
+      #panelInfo {
+        left: 18px;
+        right: auto;
+        bottom: 18px;
+        width: 380px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 7mm;
+      }
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .app,
+      .modal-latar {
+        display: none !important;
+      }
+      #kawasanCetak {
+        display: block !important;
+      }
+      .halaman-cetak {
+        max-width: none;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 2mm 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      .halaman-cetak:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .cetak-grid-utama {
+        grid-template-columns: 1fr 66mm !important;
+      }
+      .direktori-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="lencana" aria-hidden="true">SMKP<br>JI</div>
+      <div class="header-teks">
+        <div class="header-sub">PELAN KECEMASAN &amp; BANGUNAN</div>
+        <div class="header-tajuk">SMK (P) Jalan Ipoh</div>
+      </div>
+      <div class="header-aksi">
+        <button id="btnCetakPelan" class="btn-semula" type="button" title="Cetak Pelan Laluan Kecemasan" aria-label="Cetak Pelan Laluan Kecemasan">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+        </button>
+        <button id="btnModSunting" class="btn-semula" type="button" title="Tukar Nama Blok &amp; Bilik" aria-label="Tukar Nama Blok dan Bilik">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+        <button id="btnResetKamera" class="btn-semula" type="button" title="Pulih pandangan penuh" aria-label="Pulih pandangan penuh">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="kawalan" aria-label="Kawalan pelan sekolah">
+      <div class="baris-tajuk">
+        <h1 class="seksyen-tajuk">Pelan Sekolah 3D</h1>
+        <span class="petunjuk-ringkas">Seret pusing • Cubit zum • Tekan bilik</span>
+      </div>
+
+      <div class="baris-atas-desktop">
+        <div class="carian-wrap">
+          <svg class="carian-ikon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="kotakCarian" type="search" autocomplete="off" placeholder="Cari bilik, cth: 4A, kelas, makmal">
+          <button id="btnPadamCarian" type="button" aria-label="Padam carian">&times;</button>
+        </div>
+      </div>
+
+      <div class="baris-butang" id="barisAras">
+        <button class="btn-pil aktif" type="button" data-aras="0">Semua</button>
+        <button class="btn-pil" type="button" data-aras="1">Aras 1</button>
+        <button class="btn-pil" type="button" data-aras="2">Aras 2</button>
+        <button class="btn-pil" type="button" data-aras="3">Aras 3</button>
+        <button class="btn-pil" type="button" data-aras="4">Aras 4</button>
+        <button id="btnKecemasan" class="btn-pil btn-kecemasan" type="button" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+          <span>Laluan Kecemasan</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="kanvas-wrap">
+      <div id="statusMuat">Memuatkan model 3D sekolah...</div>
+      <canvas id="kanvas3d" aria-label="Model 3D interaktif kawasan SMK (P) Jalan Ipoh"></canvas>
+      <div id="labelAras" class="lapisan-alat">Semua Aras</div>
+
+      <button id="btnLegenda" type="button" aria-expanded="false" aria-controls="panelLegenda">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span>Warna</span>
+      </button>
+
+      <div id="panelLegenda" role="region" aria-label="Petunjuk warna kategori bilik"></div>
+
+      <div id="panelInfo" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <!-- MODAL TUKAR NAMA BLOK & KELAS / RUANG -->
+  <div id="modalSunting" class="modal-latar" role="dialog" aria-modal="true" aria-labelledby="tajukModalSunting">
+    <div class="modal-kotak">
+      <div class="modal-kepala">
+        <h2 id="tajukModalSunting">Tukar Nama Blok &amp; Kelas / Ruang</h2>
+        <button id="btnTutupSunting" type="button" class="btn-tutup" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-badan">
+        <div id="statusServerSunting" style="font-size:12px;color:#526159;margin-bottom:10px;"></div>
+
+        <div id="bahagianKunciSunting">
+          <p style="margin:0 0 10px;line-height:1.45;">Masukkan <strong>kod sunting</strong> untuk menukar nama blok, kelas atau ruang. Perubahan akan disimpan secara kekal dan dikemas kini pada pelan 3D serta pelan cetakan.</p>
+          <div class="borang-baris">
+            <input id="inputKodSunting" type="password" placeholder="Masukkan kod sunting (cth: web0228)" autocomplete="off">
+            <button id="btnBukaKunciSunting" type="button" class="btn-aksi utama">Buka Mod Sunting</button>
+          </div>
+          <div id="mesejKodSunting" class="mesej-status"></div>
+        </div>
+
+        <div id="bahagianAlatSunting" style="display:none;">
+          <div class="tab-bar">
+            <button id="tabSuntingBlok" type="button" class="tab-btn aktif">Nama Blok (9)</button>
+            <button id="tabSuntingBilik" type="button" class="tab-btn">Nama Kelas / Ruang</button>
+          </div>
+
+          <div id="kandunganTabBlok">
+            <div id="senaraiSuntingBlok" class="senarai-sunting"></div>
+          </div>
+
+          <div id="kandunganTabBilik" style="display:none;">
+            <div class="borang-baris">
+              <select id="pilihBlokSunting" aria-label="Pilih blok"></select>
+              <select id="pilihArasSunting" aria-label="Pilih aras"></select>
+            </div>
+            <div class="borang-baris">
+              <input id="cariBilikSunting" type="search" placeholder="Tapis nama bilik / kelas...">
+            </div>
+            <div id="senaraiSuntingBilik" class="senarai-sunting"></div>
+          </div>
+
+          <div id="mesejSimpanSunting" class="mesej-status"></div>
+        </div>
+      </div>
+      <div class="modal-kaki" id="kakiModalSunting" style="display:none;">
+        <button id="btnResetSemuaNama" type="button" class="btn-aksi bahaya">Pulih Semua Nama Asal</button>
+        <button id="btnKunciSunting" type="button" class="btn-aksi">Kunci Mod Sunting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATONTON & CETAK PELAN LALUAN KECEMASAN -->
+  <div id="modalCetak" class="modal-latar" role="dialog" aria-modal="true" aria-labelledby="tajukModalCetak">
+    <div class="modal-kotak lebar">
+      <div class="modal-kepala">
+        <h2 id="tajukModalCetak">Cetak Pelan Laluan Kecemasan Keseluruhan</h2>
+        <button id="btnTutupCetak" type="button" class="btn-tutup" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-badan">
+        <div class="kawalan-cetak">
+          <label>
+            Format Cetakan (A4 / A3 Melintang)
+            <select id="pilihModCetak">
+              <option value="lengkap">Lengkap 2 Halaman (Peta + Direktori Semua Aras)</option>
+              <option value="peta">Poster 1 Halaman Sahaja (Peta Keseluruhan)</option>
+            </select>
+          </label>
+          <label>
+            Penanda Lokasi "ANDA DI SINI" (Pilihan)
+            <select id="pilihLokasiAnda"></select>
+          </label>
+          <label>
+            Nota Lokasi Paparan (Pilihan)
+            <input id="inputNotaCetak" type="text" maxlength="90" placeholder="cth: Papan Kenyataan Utama / Koridor Aras 1">
+          </label>
+        </div>
+        <div id="pratontonCetak"></div>
+      </div>
+      <div class="modal-kaki">
+        <span style="font-size:12px;color:#526159;">Tip: Pilih <strong>Landscape (Melintang)</strong> &amp; aktifkan <strong>Background Graphics</strong> semasa mencetak/simpan PDF.</span>
+        <button id="btnLaksanaCetak" type="button" class="btn-aksi utama">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEKAS CETAKAN KHUSUS (@media print) -->
+  <div id="kawasanCetak" aria-hidden="true"></div>
+
+  <script type="module" src="./pelan3d.js"></script>
+</body>
+</html>
